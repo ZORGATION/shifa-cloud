@@ -3,7 +3,7 @@ services:
     name: shifa-cloud-realtime-worker
     runtime: node
     plan: free
-    buildCommand: npm install && npm run build --workspace=@shifa/shared && npm run build --workspace=@shifa/db && npm run build --workspace=@shifa/realtime-worker
+    buildCommand: npm install --include=dev && npm run build --workspace=@shifa/shared && npm run build --workspace=@shifa/db && npm run build --workspace=@shifa/realtime-worker
     startCommand: npm run start --workspace=@shifa/realtime-worker
     healthCheckPath: /health
     envVars:
