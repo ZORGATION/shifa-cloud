@@ -1,0 +1,19 @@
+{
+  "name": "شفاء — إدارة العيادة ومتابعة المرضى",
+  "short_name": "شفاء",
+  "description": "نظام لإدارة العيادات والمراكز الطبية: الكشف، ومتابعة الحالات المزمنة، والروشتة، وبوابة خاصة لمرضاك.",
+  "start_url": "/clinic",
+  "display": "standalone",
+  "background_color": "#faf8f3",
+  "theme_color": "#1f4d3a",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "/brand/shifa-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

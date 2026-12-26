@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: shifa-cloud-realtime-worker
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build --workspace=@shifa/shared && npm run build --workspace=@shifa/db && npm run build --workspace=@shifa/realtime-worker
+    startCommand: npm run start --workspace=@shifa/realtime-worker
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4001
+      - key: TIDB_DATABASE_URL
+        sync: false
+      - key: WORKER_INTERNAL_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGIN
+        sync: false

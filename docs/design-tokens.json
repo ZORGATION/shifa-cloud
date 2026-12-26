@@ -1,0 +1,93 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "$description": "شفاء — Design Tokens. Source of truth: apps/web/src/app/globals.css",
+  "color": {
+    "light": {
+      "bg":          { "$type": "color", "$value": "#faf8f3", "$description": "خلفية الصفحة — ورق دافئ" },
+      "surface":     { "$type": "color", "$value": "#ffffff", "$description": "الكروت والقوائم" },
+      "sunken":      { "$type": "color", "$value": "#f4f1ea", "$description": "مناطق غائرة وإطارات الصور" },
+      "subtle":      { "$type": "color", "$value": "#ece8df", "$description": "hover" },
+      "line":        { "$type": "color", "$value": "#e5e0d5", "$description": "خطوط فاصلة وحدود الكروت" },
+      "line-strong": { "$type": "color", "$value": "#d3ccbd", "$description": "حدود الحقول والأزرار الثانوية" },
+      "ink":         { "$type": "color", "$value": "#2a2420", "$description": "النص الأساسي — حبر بني" },
+      "ink-2":       { "$type": "color", "$value": "#554c43", "$description": "النص الثانوي" },
+      "muted":       { "$type": "color", "$value": "#766c61", "$description": "تسميات وتلميحات" },
+      "brand":       { "$type": "color", "$value": "#1f4d3a", "$description": "اللون الأساسي — صنوبري" },
+      "brand-hover": { "$type": "color", "$value": "#2a6049" },
+      "brand-soft":  { "$type": "color", "$value": "#e7eee9", "$description": "خلفية العنصر النشط" },
+      "brand-ink":   { "$type": "color", "$value": "#1f4d3a", "$description": "روابط ونص بلون الهوية" },
+      "on-brand":    { "$type": "color", "$value": "#faf8f3", "$description": "نص فوق الأساسي" },
+      "crescent":    { "$type": "color", "$value": "#a8352d", "$description": "الهلال الأحمر في شعار شفاء" },
+      "danger":      { "$type": "color", "$value": "#a8352d" },
+      "danger-soft": { "$type": "color", "$value": "#f7e6e3" },
+      "warn":        { "$type": "color", "$value": "#93590c" },
+      "warn-soft":   { "$type": "color", "$value": "#f8eedb" },
+      "ok":          { "$type": "color", "$value": "#2f6b45" },
+      "ok-soft":     { "$type": "color", "$value": "#e4efe6" },
+      "info":        { "$type": "color", "$value": "#2d5577" },
+      "info-soft":   { "$type": "color", "$value": "#e5edf4" }
+    },
+    "dark": {
+      "bg":          { "$type": "color", "$value": "#131512" },
+      "surface":     { "$type": "color", "$value": "#1a1d19" },
+      "sunken":      { "$type": "color", "$value": "#10120f" },
+      "subtle":      { "$type": "color", "$value": "#242822" },
+      "line":        { "$type": "color", "$value": "#2b2f29" },
+      "line-strong": { "$type": "color", "$value": "#3a3f37" },
+      "ink":         { "$type": "color", "$value": "#ece8df" },
+      "ink-2":       { "$type": "color", "$value": "#c2bbae" },
+      "muted":       { "$type": "color", "$value": "#8f897c" },
+      "brand":       { "$type": "color", "$value": "#3d7a5d" },
+      "brand-hover": { "$type": "color", "$value": "#488a6b" },
+      "brand-soft":  { "$type": "color", "$value": "#1d2a22" },
+      "brand-ink":   { "$type": "color", "$value": "#a6cbb5" },
+      "on-brand":    { "$type": "color", "$value": "#f5f2eb" },
+      "crescent":    { "$type": "color", "$value": "#d4554c" },
+      "danger":      { "$type": "color", "$value": "#e2867c" },
+      "danger-soft": { "$type": "color", "$value": "#2e1c19" },
+      "warn":        { "$type": "color", "$value": "#dcaa5a" },
+      "warn-soft":   { "$type": "color", "$value": "#2b2416" },
+      "ok":          { "$type": "color", "$value": "#86c19b" },
+      "ok-soft":     { "$type": "color", "$value": "#1b2a20" },
+      "info":        { "$type": "color", "$value": "#9cbad6" },
+      "info-soft":   { "$type": "color", "$value": "#1a2430" }
+    }
+  },
+  "font": {
+    "family": {
+      "sans":    { "$type": "fontFamily", "$value": ["IBM Plex Sans Arabic", "system-ui", "Segoe UI", "Tahoma", "sans-serif"], "$description": "الواجهة والأرقام والجداول" },
+      "display": { "$type": "fontFamily", "$value": ["Markazi Text", "Noto Naskh Arabic", "serif"], "$description": "العناوين الكبيرة وأسماء المرضى" }
+    },
+    "weight": {
+      "regular":  { "$type": "fontWeight", "$value": 400 },
+      "medium":   { "$type": "fontWeight", "$value": 500 },
+      "semibold": { "$type": "fontWeight", "$value": 600 },
+      "bold":     { "$type": "fontWeight", "$value": 700, "$description": "نادراً — الأرقام الكبيرة فقط" }
+    },
+    "size": {
+      "xs":   { "$type": "dimension", "$value": "13px", "$description": "أصغر مقاس مسموح" },
+      "sm":   { "$type": "dimension", "$value": "14px" },
+      "base": { "$type": "dimension", "$value": "15px" },
+      "lg":   { "$type": "dimension", "$value": "18px" },
+      "xl":   { "$type": "dimension", "$value": "20px" },
+      "2xl":  { "$type": "dimension", "$value": "24px" },
+      "3xl":  { "$type": "dimension", "$value": "30px" },
+      "4xl":  { "$type": "dimension", "$value": "36px" },
+      "5xl":  { "$type": "dimension", "$value": "44px" }
+    }
+  },
+  "radius": {
+    "md":  { "$type": "dimension", "$value": "6px", "$description": "أزرار وحقول" },
+    "lg":  { "$type": "dimension", "$value": "6px", "$description": "كروت" },
+    "xl":  { "$type": "dimension", "$value": "8px" },
+    "3xl": { "$type": "dimension", "$value": "12px" },
+    "full": { "$type": "dimension", "$value": "9999px", "$description": "النقط والأفاتار فقط" }
+  },
+  "shadow": {
+    "sm":  { "$type": "shadow", "$value": "none" },
+    "md":  { "$type": "shadow", "$value": "none" },
+    "lg":  { "$type": "shadow", "$value": "0 1px 2px rgb(42 36 32 / 0.06)" },
+    "xl":  { "$type": "shadow", "$value": "0 8px 24px -8px rgb(42 36 32 / 0.18)", "$description": "القوائم المنسدلة والإشعارات" },
+    "2xl": { "$type": "shadow", "$value": "0 16px 40px -12px rgb(42 36 32 / 0.25)", "$description": "لقطات المنتج والنوافذ" }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "shifa-cloud-medical-saas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-Tenant Cloud Medical Clinic & Longitudinal Patient Case Follow-up SaaS (Vercel + Render + TiDB Serverless)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@shifa/web",
+    "dev:worker": "npm run dev --workspace=@shifa/realtime-worker",
+    "build": "npm run build --workspace=@shifa/shared && npm run build --workspace=@shifa/db && npm run build --workspace=@shifa/web && npm run build --workspace=@shifa/realtime-worker",
+    "build:web": "npm run build --workspace=@shifa/web",
+    "build:worker": "npm run build --workspace=@shifa/realtime-worker",
+    "db:push": "npm run db:push --workspace=@shifa/db",
+    "ultra:bootstrap": "npm run ultra:bootstrap --workspace=@shifa/db",
+    "typecheck": "npm run typecheck --workspace=@shifa/shared && npm run typecheck --workspace=@shifa/db && npm run typecheck --workspace=@shifa/web && npm run typecheck --workspace=@shifa/realtime-worker"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

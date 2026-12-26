@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+/*
+ * ============================================================
+ *  نظام تصميم «شفاء» — هوية تحريرية طبية هادئة
+ *  - الألوان كلها متغيرات دلالية بتتقلب مع الوضع (.dark)
+ *  - لون أساسي واحد: صنوبري غامق #1F4D3A
+ *  - الأحمر والكهرماني للتحذيرات الطبية فقط
+ * ============================================================
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- القيم الخام لكل وضع ---------- */
+:root {
+  color-scheme: light;
+
+  --bg: #faf8f3; /* ورق دافئ */
+  --surface: #ffffff; /* الكروت */
+  --sunken: #f4f1ea; /* الحقول والمناطق الغائرة */
+  --subtle: #ece8df; /* hover */
+  --line: #e5e0d5; /* خطوط فاصلة رفيعة */
+  --line-strong: #d3ccbd;
+
+  --ink: #2a2420; /* حبر بني غامق بدل الأسود */
+  --ink-2: #554c43; /* نص ثانوي */
+  --muted: #766c61; /* تلميحات وتسميات — 4.5:1 على كل الخلفيات الفاتحة */
+
+  --brand: #1f4d3a;
+  --brand-hover: #2a6049;
+  --brand-soft: #e7eee9;
+  --brand-ink: #1f4d3a; /* نص بلون الهوية فوق الخلفيات الفاتحة */
+  --on-brand: #faf8f3;
+  --crescent: #a8352d; /* الهلال الأحمر في الشعار */
+
+  --danger: #a8352d;
+  --danger-soft: #f7e6e3;
+  --warn: #93590c;
+  --warn-soft: #f8eedb;
+  --ok: #2f6b45;
+  --ok-soft: #e4efe6;
+  --info: #2d5577;
+  --info-soft: #e5edf4;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg: #131512; /* فحمي زيتوني */
+  --surface: #1a1d19;
+  --sunken: #10120f;
+  --subtle: #242822;
+  --line: #2b2f29;
+  --line-strong: #3a3f37;
+
+  --ink: #ece8df;
+  --ink-2: #c2bbae;
+  --muted: #8f897c;
+
+  --brand: #3d7a5d;
+  --brand-hover: #488a6b;
+  --brand-soft: #1d2a22;
+  --brand-ink: #a6cbb5;
+  --on-brand: #f5f2eb;
+  --crescent: #d4554c;
+
+  --danger: #e2867c;
+  --danger-soft: #2e1c19;
+  --warn: #dcaa5a;
+  --warn-soft: #2b2416;
+  --ok: #86c19b;
+  --ok-soft: #1b2a20;
+  --info: #9cbad6;
+  --info-soft: #1a2430;
+}
+
+/* ---------- تحويلها لأدوات Tailwind (bg-surface, text-ink ...) ---------- */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-ink: var(--brand-ink);
+  --color-on-brand: var(--on-brand);
+  --color-crescent: var(--crescent);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  --font-sans: var(--font-plex), 'IBM Plex Sans Arabic', system-ui, 'Segoe UI', Tahoma, sans-serif;
+  --font-display: var(--font-markazi), 'Markazi Text', 'Noto Naskh Arabic', serif;
+}
+
+@theme {
+  /* مقياس خطوط ثابت — أصغر مقاس 13px */
+  --text-xs: 0.8125rem; /* 13 */
+  --text-xs--line-height: 1.55;
+  --text-sm: 0.875rem; /* 14 */
+  --text-sm--line-height: 1.6;
+  --text-base: 0.9375rem; /* 15 */
+  --text-base--line-height: 1.7;
+  --text-lg: 1.125rem; /* 18 */
+  --text-xl: 1.25rem; /* 20 */
+  --text-2xl: 1.5rem; /* 24 */
+  --text-3xl: 1.875rem; /* 30 */
+  --text-4xl: 2.25rem; /* 36 */
+  --text-5xl: 2.75rem; /* 44 */
+
+  /* استدارة صغيرة ومنضبطة */
+  --radius-md: 0.375rem; /* 6 */
+  --radius-lg: 0.375rem; /* 6 */
+  --radius-xl: 0.5rem; /* 8 */
+  --radius-2xl: 0.5rem; /* 8 */
+  --radius-3xl: 0.75rem; /* 12 */
+
+  /* ظلال شبه معدومة — الخطوط الفاصلة هي اللي بتفصل */
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 0 1px 2px rgb(42 36 32 / 0.06);
+  --shadow-xl: 0 8px 24px -8px rgb(42 36 32 / 0.18);
+  --shadow-2xl: 0 16px 40px -12px rgb(42 36 32 / 0.25);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.7;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'kern';
+  }
+
+  /* الأرقام بعرض ثابت علشان الجداول والقراءات الحيوية تبقى مصفوفة */
+  .tabular,
+  table,
+  input[type='number'] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: var(--brand-soft);
+    color: var(--brand-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--muted);
+    opacity: 0.8;
+  }
+
+  hr {
+    border-color: var(--line);
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
