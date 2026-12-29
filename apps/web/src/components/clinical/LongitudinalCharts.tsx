@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import type { ClinicalMediaPair, LabResultRecord, VitalsReading } from '@shifa/shared';
 
 export function LongitudinalTrendChart(props: {
@@ -18,10 +18,11 @@ export function LongitudinalTrendChart(props: {
   const ordered = [...props.points].reverse();
   if (ordered.length === 0) {
     return (
-      <div
-        className={`p-4 rounded-2xl border text-xs text-muted bg-surface border-line`}
-      >
-        لا توجد نقاط قراءات كافية لرسم منحنى ({props.title}) بعد.
+      <div className="p-5 rounded-lg border text-xs text-ink-2 bg-surface border-line space-y-1">
+        <div className="font-semibold text-sm text-ink">{props.title}</div>
+        <p className="text-muted">
+          لا توجد قراءات مسجلة بعد. أضف قراءة من شاشة الكشف أو من بوابة المريض لرسم المنحنى الزمني.
+        </p>
       </div>
     );
   }
@@ -61,11 +62,18 @@ export function LongitudinalTrendChart(props: {
   return (
     <div className="p-5 rounded-lg border space-y-3 bg-surface border-line">
       <div className="flex items-baseline justify-between gap-3">
-        <h4 className="font-semibold text-sm text-ink">{props.title}</h4>
-        <span className="text-xs text-muted tabular" dir="ltr">{props.unit}</span>
+        <h3 className="font-semibold text-sm text-ink">{props.title}</h3>
+        <span className="text-xs text-muted tabular" dir="ltr">
+          {props.unit}
+        </span>
       </div>
 
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-44 overflow-visible">
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={`${props.title} (${ordered.length} قراءات)`}
+        className="w-full h-44 overflow-visible"
+      >
         {props.dangerThreshold !== undefined ? (
           <line
             x1={padX}
@@ -74,11 +82,11 @@ export function LongitudinalTrendChart(props: {
             y2={toY(props.dangerThreshold)}
             stroke="var(--danger)"
             strokeDasharray="5 4"
-            strokeWidth={1.2}
+            strokeWidth={1.4}
           />
         ) : null}
 
-        <path d={primaryPath} fill="none" stroke="var(--brand)" strokeWidth={2} />
+        <path d={primaryPath} fill="none" stroke="var(--brand)" strokeWidth={2.2} />
         {secondaryPath ? (
           <path d={secondaryPath} fill="none" stroke="var(--info)" strokeWidth={2} strokeDasharray="3 3" />
         ) : null}
@@ -104,13 +112,7 @@ export function LongitudinalTrendChart(props: {
               >
                 {pt.secondaryValue ? `${pt.value}/${pt.secondaryValue}` : pt.value}
               </text>
-              <text
-                x={cx}
-                y={height - 6}
-                textAnchor="middle"
-                fontSize="9"
-                fill="var(--muted)"
-              >
+              <text x={cx} y={height - 6} textAnchor="middle" fontSize="9" fill="var(--muted)">
                 {pt.dateLabel}
               </text>
             </g>
@@ -121,59 +123,70 @@ export function LongitudinalTrendChart(props: {
   );
 }
 
-export function BeforeAfterComparisonCard({
-  pair,
-}: {
-  pair: ClinicalMediaPair;
-}) {
+export function BeforeAfterComparisonCard({ pair }: { pair: ClinicalMediaPair }) {
   const [sliderPos, setSliderPos] = useState(50);
+  const rangeId = useId();
 
   return (
     <div className="p-5 rounded-lg border space-y-3 bg-surface border-line">
       <div className="space-y-0.5">
-        <h4 className="font-semibold text-sm text-ink">{pair.title}</h4>
+        <h3 className="font-semibold text-sm text-ink">{pair.title}</h3>
         <span className="text-xs text-muted">{pair.bodyArea}</span>
       </div>
 
-      {/* LTR on purpose: "before" is always on the left, and the range input isn't mirrored */}
+      {/* اتجاه LTR مقصود لثبات صورة قبل على اليسار وبعد على اليمين مع مؤشر السحب */}
       <div dir="ltr" className="space-y-2">
-        <div className="relative w-full h-60 rounded-md overflow-hidden border border-line select-none bg-sunken">
+        <div className="relative w-full aspect-[16/9] rounded-md overflow-hidden border border-line select-none bg-sunken">
           <img
             src={pair.afterImageUrl}
             alt={pair.afterLabel}
+            width={640}
+            height={360}
             className="absolute inset-0 w-full h-full object-cover"
           />
           <div className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${sliderPos}%` }}>
             <img
               src={pair.beforeImageUrl}
               alt={pair.beforeLabel}
+              width={640}
+              height={360}
               className="absolute inset-y-0 left-0 h-full max-w-none object-cover"
               style={{ width: `${10000 / sliderPos}%` }}
             />
           </div>
           <div
-            className="absolute inset-y-0 w-0.5 bg-surface shadow-[0_0_0_1px_rgb(0_0_0/0.15)]"
+            className="absolute inset-y-0 w-0.5 bg-surface shadow-[0_0_0_1px_rgb(0_0_0/0.25)]"
             style={{ left: `${sliderPos}%` }}
             aria-hidden="true"
           />
-          <span className="absolute bottom-2 left-2 max-w-[45%] rounded bg-ink/75 px-2 py-1 text-xs leading-tight text-bg" dir="rtl">
+          <span
+            className="absolute bottom-2 left-2 max-w-[45%] rounded bg-ink px-2 py-1 text-xs leading-tight text-bg"
+            dir="rtl"
+          >
             <span className="block truncate">{pair.beforeLabel}</span>
-            <span className="block opacity-75 tabular">{pair.beforeDate}</span>
+            <span className="block tabular">{pair.beforeDate}</span>
           </span>
-          <span className="absolute bottom-2 right-2 max-w-[45%] rounded bg-ink/75 px-2 py-1 text-xs leading-tight text-bg text-right" dir="rtl">
+          <span
+            className="absolute bottom-2 right-2 max-w-[45%] rounded bg-ink px-2 py-1 text-xs leading-tight text-bg text-right"
+            dir="rtl"
+          >
             <span className="block truncate">{pair.afterLabel}</span>
-            <span className="block opacity-75 tabular">{pair.afterDate}</span>
+            <span className="block tabular">{pair.afterDate}</span>
           </span>
         </div>
 
+        <div dir="rtl" className="flex items-center justify-between text-xs text-ink-2">
+          <label htmlFor={rangeId}>تحريك حد المقارنة بين الصورتين</label>
+          <span className="tabular">{sliderPos}%</span>
+        </div>
         <input
+          id={rangeId}
           type="range"
           min={5}
           max={95}
           value={sliderPos}
           onChange={(e) => setSliderPos(Number(e.target.value))}
-          aria-label="مقارنة قبل وبعد"
-          className="w-full accent-[var(--brand)] cursor-pointer"
+          className="w-full min-h-11 accent-[var(--brand)]"
         />
       </div>
 

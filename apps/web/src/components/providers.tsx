@@ -9,7 +9,7 @@ import { detectHybridDirection } from '@shifa/shared';
  * الصفحات العامة (الرئيسية، الدخول، بوابة المريض) دايماً فاتحة،
  * وشاشة التلفزيون دايماً غامقة (بتحط كلاس dark بنفسها).
  */
-const DARK_CAPABLE_PREFIXES = ['/clinic', '/vault', '/sub-admin'];
+const DARK_CAPABLE_PREFIXES = ['/clinic', '/vault', '/ultra-admin', '/sub-admin'];
 
 type Lang = 'ar' | 'en';
 type ThemeMode = 'dark' | 'light';

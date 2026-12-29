@@ -1,40 +1,32 @@
 'use client';
 
-/**
- * مكونات «شفاء» الأساسية.
- * كلها مبنية على التوكنز الدلالية في globals.css (bg-surface, text-ink, border-line ...)
- * فبتشتغل في الوضع الفاتح والغامق من غير أي isDark.
- */
+/* مكونات شفاء المشتركة المبنية على التوكنز الدلالية في globals.css لدعم الوضعين الفاتح والداكن ولوحة المفاتيح. */
 
-import React from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import Link from 'next/link';
 
 export function cx(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(' ');
 }
 
-/* ------------------------------------------------------------------ */
-/* Button                                                              */
-/* ------------------------------------------------------------------ */
-
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'link';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 const buttonBase =
-  'inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-2 py-2 font-medium text-center leading-snug transition-colors active:translate-y-px disabled:opacity-55 disabled:pointer-events-none';
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-brand text-on-brand hover:bg-brand-hover',
-  secondary: 'bg-surface text-ink border border-line-strong hover:bg-subtle',
-  ghost: 'text-ink-2 hover:bg-subtle hover:text-ink',
-  danger: 'bg-surface text-danger border border-line-strong hover:bg-danger-soft',
-  link: 'text-brand-ink underline-offset-4 hover:underline px-0',
+  primary: 'bg-brand text-on-brand border border-transparent hover:bg-brand-hover active:bg-brand-hover',
+  secondary: 'bg-surface text-ink border border-line-strong hover:bg-subtle active:bg-sunken',
+  ghost: 'text-ink-2 border border-transparent hover:bg-subtle hover:text-ink active:bg-sunken',
+  danger: 'bg-danger-soft text-danger border border-danger hover:bg-danger hover:text-on-brand',
+  link: 'text-brand-ink underline-offset-4 hover:underline px-1 min-h-11',
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-xs rounded-md',
-  md: 'h-10 px-4 text-sm rounded-md',
-  lg: 'h-12 px-6 text-base rounded-lg',
+  sm: 'min-h-11 px-3.5 text-xs rounded-md',
+  md: 'min-h-11 px-4 text-sm rounded-md',
+  lg: 'min-h-12 px-6 text-base rounded-md',
 };
 
 export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize = 'md') {
@@ -44,10 +36,11 @@ export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize
 export function Button({
   variant = 'primary',
   size = 'md',
+  type = 'button',
   className,
   ...rest
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; size?: ButtonSize }) {
-  return <button {...rest} className={cx(buttonClass(variant, size), className)} />;
+  return <button type={type} {...rest} className={cx(buttonClass(variant, size), className)} />;
 }
 
 export function ButtonLink({
@@ -68,10 +61,6 @@ export function ButtonLink({
     </Link>
   );
 }
-
-/* ------------------------------------------------------------------ */
-/* Card                                                                */
-/* ------------------------------------------------------------------ */
 
 export function Card({
   className,
@@ -108,12 +97,8 @@ export function CardHeader({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Form fields                                                         */
-/* ------------------------------------------------------------------ */
-
 export const fieldClass =
-  'w-full h-10 px-3 rounded-md border border-line-strong bg-surface text-sm text-ink transition-colors focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15';
+  'w-full min-h-11 px-3 rounded-md border border-line-strong bg-surface text-base md:text-sm text-ink transition-colors focus:border-brand';
 
 export const textareaClass = cx(fieldClass, 'h-auto min-h-24 py-2.5 leading-relaxed');
 
@@ -123,25 +108,47 @@ export function Label({ className, ...rest }: React.LabelHTMLAttributes<HTMLLabe
 
 export function Field({
   label,
+  htmlFor,
   hint,
   error,
   children,
   className,
 }: {
   label?: React.ReactNode;
+  htmlFor?: string;
   hint?: React.ReactNode;
   error?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }) {
+  const autoId = useId();
+  const controlId = htmlFor || autoId;
+  const noteId = error || hint ? `${controlId}-note` : undefined;
+
+  let control = children;
+  if (React.isValidElement(children) && typeof children.type !== 'symbol') {
+    const childProps = children.props as Record<string, unknown>;
+    if (!childProps.id && (children.type === Input || children.type === Select || children.type === Textarea || typeof children.type === 'string')) {
+      control = React.cloneElement(children as React.ReactElement<Record<string, unknown>>, {
+        id: controlId,
+        'aria-describedby': noteId,
+        'aria-invalid': error ? true : undefined,
+      });
+    }
+  }
+
   return (
     <div className={className}>
-      {label ? <Label>{label}</Label> : null}
-      {children}
+      {label ? <Label htmlFor={controlId}>{label}</Label> : null}
+      {control}
       {error ? (
-        <p className="mt-1 text-xs text-danger">{error}</p>
+        <p id={noteId} role="alert" className="mt-1 text-xs font-medium text-danger">
+          {error}
+        </p>
       ) : hint ? (
-        <p className="mt-1 text-xs text-muted">{hint}</p>
+        <p id={noteId} className="mt-1 text-xs text-muted">
+          {hint}
+        </p>
       ) : null}
     </div>
   );
@@ -159,46 +166,43 @@ export function Select({ className, ...rest }: React.SelectHTMLAttributes<HTMLSe
   return <select {...rest} className={cx(fieldClass, 'pe-8', className)} />;
 }
 
-/* ------------------------------------------------------------------ */
-/* StatusDot — بديل البادجات الملونة                                   */
-/* ------------------------------------------------------------------ */
-
 type Tone = 'neutral' | 'brand' | 'ok' | 'warn' | 'danger' | 'info';
 
 const dotTone: Record<Tone, string> = {
-  neutral: 'bg-muted',
-  brand: 'bg-brand',
-  ok: 'bg-ok',
-  warn: 'bg-warn',
-  danger: 'bg-danger',
-  info: 'bg-info',
+  neutral: 'bg-muted border-line-strong',
+  brand: 'bg-brand border-brand-ink',
+  ok: 'bg-ok border-ok',
+  warn: 'bg-warn border-warn',
+  danger: 'bg-danger border-danger',
+  info: 'bg-info border-info',
 };
 
 export function StatusDot({
   tone = 'neutral',
-  pulse = false,
+  emphasized = false,
   children,
   className,
 }: {
   tone?: Tone;
-  pulse?: boolean;
+  emphasized?: boolean;
   children?: React.ReactNode;
   className?: string;
 }) {
   return (
     <span className={cx('inline-flex items-center gap-2 text-xs text-ink-2', className)}>
-      <span className="relative flex w-2 h-2">
-        {pulse ? (
-          <span className={cx('absolute inset-0 rounded-full opacity-60 animate-ping', dotTone[tone])} />
-        ) : null}
-        <span className={cx('relative w-2 h-2 rounded-full', dotTone[tone])} />
-      </span>
+      <span
+        aria-hidden="true"
+        className={cx(
+          'inline-block w-2.5 h-2.5 rounded-full border shrink-0',
+          dotTone[tone],
+          emphasized && 'ring-2 ring-offset-1 ring-offset-surface ring-warn',
+        )}
+      />
       {children}
     </span>
   );
 }
 
-/* تنبيه طبي حقيقي (حساسية، قراءة خطرة) — المكان الوحيد المسموح فيه بالأحمر والكهرماني */
 export function Callout({
   tone = 'warn',
   title,
@@ -211,28 +215,36 @@ export function Callout({
   className?: string;
 }) {
   const tones = {
-    warn: 'bg-warn-soft border-warn/30 text-warn',
-    danger: 'bg-danger-soft border-danger/30 text-danger',
-    info: 'bg-info-soft border-info/30 text-info',
-    ok: 'bg-ok-soft border-ok/30 text-ok',
+    warn: 'bg-warn-soft border-warn text-warn',
+    danger: 'bg-danger-soft border-danger text-danger',
+    info: 'bg-info-soft border-info text-info',
+    ok: 'bg-ok-soft border-ok text-ok',
   } as const;
   return (
-    <div className={cx('border-s-2 rounded-md px-3.5 py-2.5', tones[tone], className)}>
+    <div
+      role={tone === 'danger' || tone === 'warn' ? 'alert' : 'status'}
+      className={cx('border border-s-4 rounded-md px-3.5 py-2.5', tones[tone], className)}
+    >
       {title ? <div className="text-xs font-semibold mb-0.5">{title}</div> : null}
       {children ? <div className="text-sm text-ink">{children}</div> : null}
     </div>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Sidebar navigation                                                  */
-/* ------------------------------------------------------------------ */
-
-export function SidebarNav({ children, className }: { children: React.ReactNode; className?: string }) {
+export function SidebarNav({
+  label = 'التنقل الرئيسي',
+  children,
+  className,
+}: {
+  label?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <nav
+      aria-label={label}
       className={cx(
-        'flex flex-col gap-0.5 w-16 lg:w-56 shrink-0 border-e border-line bg-surface py-4 px-2 lg:px-3',
+        'hidden md:flex flex-col gap-1 w-56 shrink-0 border-e border-line bg-surface py-4 px-3',
         className,
       )}
     >
@@ -248,28 +260,29 @@ export function SidebarItem({
   count,
   onClick,
 }: {
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
   label: string;
   active?: boolean;
-  count?: number;
+  count?: number | string;
   onClick?: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      title={label}
       aria-current={active ? 'page' : undefined}
       className={cx(
-        'group relative flex items-center gap-3 h-10 px-3 rounded-md text-sm transition-colors cursor-pointer justify-center lg:justify-start',
-        active ? 'bg-brand-soft text-brand-ink font-semibold' : 'text-ink-2 hover:bg-subtle hover:text-ink',
+        'group relative flex items-center gap-3 min-h-11 px-3 rounded-md text-sm transition-colors justify-start text-start',
+        active
+          ? 'bg-brand-soft text-brand-ink font-semibold border border-brand/30'
+          : 'text-ink-2 border border-transparent hover:bg-subtle hover:text-ink',
       )}
     >
-      {active ? <span className="absolute inset-y-2 start-0 w-0.5 rounded-full bg-brand" /> : null}
-      <Icon className="w-[18px] h-[18px] shrink-0" />
-      <span className="hidden lg:inline flex-1 text-start">{label}</span>
-      {count ? (
-        <span className="hidden lg:inline text-xs tabular text-muted group-aria-[current=page]:text-brand-ink">
+      {active ? <span aria-hidden="true" className="absolute inset-y-2 start-0 w-1 rounded-e bg-brand" /> : null}
+      <Icon aria-hidden={true} className="w-[18px] h-[18px] shrink-0" />
+      <span className="flex-1 truncate">{label}</span>
+      {count !== undefined && count !== 0 ? (
+        <span className="text-xs tabular font-semibold px-1.5 py-0.5 rounded bg-sunken text-ink-2 group-aria-[current=page]:bg-surface group-aria-[current=page]:text-brand-ink">
           {count}
         </span>
       ) : null}
@@ -277,11 +290,121 @@ export function SidebarItem({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Wordmark — الشعار الكتابي                                          */
-/* ------------------------------------------------------------------ */
+/* نافذة حوارية بحصر تركيز كامل وإغلاق بمفتاح Escape وإعادة التركيز للعنصر المشغل. */
+export function DialogModal({
+  open,
+  title,
+  description,
+  onClose,
+  children,
+  maxWidthClass = 'max-w-md',
+}: {
+  open: boolean;
+  title: string;
+  description?: string;
+  onClose: () => void;
+  children: React.ReactNode;
+  maxWidthClass?: string;
+}) {
+  const titleId = useId();
+  const descId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
 
-/** علامة «شفاء»: ورقة نباتية تحتضن موجة نبض حيوي ويتوجها هلال أحمر طبي */
+  useEffect(() => {
+    if (!open) return;
+    const previousActive = document.activeElement as HTMLElement | null;
+
+    const focusFirst = () => {
+      const root = panelRef.current;
+      if (!root) return;
+      const focusables = root.querySelectorAll<HTMLElement>(
+        'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+      );
+      if (focusables.length > 0) {
+        focusables[0].focus();
+      } else {
+        root.focus();
+      }
+    };
+    const raf = requestAnimationFrame(focusFirst);
+
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        onClose();
+        return;
+      }
+      if (ev.key === 'Tab' && panelRef.current) {
+        const focusables = Array.from(
+          panelRef.current.querySelectorAll<HTMLElement>(
+            'input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (ev.shiftKey && document.activeElement === first) {
+          ev.preventDefault();
+          last.focus();
+        } else if (!ev.shiftKey && document.activeElement === last) {
+          ev.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener('keydown', onKeyDown);
+      previousActive?.focus?.();
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto no-print"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={description ? descId : undefined}
+        tabIndex={-1}
+        className={cx('w-full bg-surface border border-line-strong rounded-lg p-6 shadow-xl space-y-4', maxWidthClass)}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-1">
+            <h2 id={titleId} className="text-lg font-semibold text-ink">
+              {title}
+            </h2>
+            {description ? (
+              <p id={descId} className="text-xs text-ink-2 leading-relaxed">
+                {description}
+              </p>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="إغلاق النافذة"
+            className="min-w-11 min-h-11 rounded-md border border-line-strong bg-surface hover:bg-subtle text-ink flex items-center justify-center text-sm font-semibold"
+          >
+            إغلاق
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export function LeafMark({ className = 'w-6 h-6' }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true" fill="none">
@@ -292,12 +415,7 @@ export function LeafMark({ className = 'w-6 h-6' }: { className?: string }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <path
-        d="M28.5 51.4V59"
-        stroke="currentColor"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-      />
+      <path d="M28.5 51.4V59" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
       <path
         d="M12.4 33h6.2l2.3 3.6 4.4-17 5.2 24.2 4.3-16.6L37.5 33h7.1"
         stroke="currentColor"
@@ -307,7 +425,7 @@ export function LeafMark({ className = 'w-6 h-6' }: { className?: string }) {
       />
       <path
         d="M44.57 7.15a8.8 8.8 0 1 0 10.32 10.04 7.2 7.2 0 0 1-10.32-10.04Z"
-        fill="var(--crescent, #A8352D)"
+        fill="var(--crescent, #9E2F28)"
       />
     </svg>
   );
@@ -335,10 +453,6 @@ export function Wordmark({
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Typography helpers                                                  */
-/* ------------------------------------------------------------------ */
-
 export function PageTitle({ className, ...rest }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h1
@@ -352,7 +466,6 @@ export function SectionLabel({ className, ...rest }: React.HTMLAttributes<HTMLDi
   return <div {...rest} className={cx('text-xs font-medium text-muted', className)} />;
 }
 
-/** رقم حيوي كبير وواضح (ضغط، سكر ...) */
 export function VitalReading({
   label,
   value,

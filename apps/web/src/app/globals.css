@@ -1,80 +1,73 @@
 @import "tailwindcss";
 
-/*
- * ============================================================
- *  نظام تصميم «شفاء» — هوية تحريرية طبية هادئة
- *  - الألوان كلها متغيرات دلالية بتتقلب مع الوضع (.dark)
- *  - لون أساسي واحد: صنوبري غامق #1F4D3A
- *  - الأحمر والكهرماني للتحذيرات الطبية فقط
- * ============================================================
- */
+/* نظام التوكنز الدلالي لمنصة شفاء وفق DESIGN.md (مفحوص لتباين WCAG AA 4.5:1 للنصوص و3:1 للحدود التفاعلية). */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ---------- القيم الخام لكل وضع ---------- */
 :root {
   color-scheme: light;
 
-  --bg: #faf8f3; /* ورق دافئ */
-  --surface: #ffffff; /* الكروت */
-  --sunken: #f4f1ea; /* الحقول والمناطق الغائرة */
-  --subtle: #ece8df; /* hover */
-  --line: #e5e0d5; /* خطوط فاصلة رفيعة */
-  --line-strong: #d3ccbd;
+  --bg: #faf8f3;
+  --surface: #ffffff;
+  --sunken: #f3efe6;
+  --subtle: #ebe6da;
+  --line: #ded7c8;
+  --line-strong: #7d7367;
 
-  --ink: #2a2420; /* حبر بني غامق بدل الأسود */
-  --ink-2: #554c43; /* نص ثانوي */
-  --muted: #766c61; /* تلميحات وتسميات — 4.5:1 على كل الخلفيات الفاتحة */
+  --ink: #241f1b;
+  --ink-2: #4c433b;
+  --muted: #655b50;
 
   --brand: #1f4d3a;
-  --brand-hover: #2a6049;
-  --brand-soft: #e7eee9;
-  --brand-ink: #1f4d3a; /* نص بلون الهوية فوق الخلفيات الفاتحة */
+  --brand-hover: #173b2c;
+  --brand-soft: #e6efe9;
+  --brand-ink: #194231;
   --on-brand: #faf8f3;
-  --crescent: #a8352d; /* الهلال الأحمر في الشعار */
+  --focus-ring: #194231;
+  --crescent: #9e2f28;
 
-  --danger: #a8352d;
-  --danger-soft: #f7e6e3;
-  --warn: #93590c;
-  --warn-soft: #f8eedb;
-  --ok: #2f6b45;
-  --ok-soft: #e4efe6;
-  --info: #2d5577;
-  --info-soft: #e5edf4;
+  --danger: #9e2f28;
+  --danger-soft: #f8e7e5;
+  --warn: #7d4b08;
+  --warn-soft: #f7edda;
+  --ok: #235c38;
+  --ok-soft: #e3efe6;
+  --info: #234b6b;
+  --info-soft: #e4edf5;
 }
 
 .dark {
   color-scheme: dark;
 
-  --bg: #131512; /* فحمي زيتوني */
-  --surface: #1a1d19;
-  --sunken: #10120f;
-  --subtle: #242822;
-  --line: #2b2f29;
-  --line-strong: #3a3f37;
+  --bg: #121512;
+  --surface: #191d19;
+  --sunken: #0d100d;
+  --subtle: #222722;
+  --line: #2d332d;
+  --line-strong: #7a8278;
 
-  --ink: #ece8df;
-  --ink-2: #c2bbae;
-  --muted: #8f897c;
+  --ink: #efeae0;
+  --ink-2: #c9c2b5;
+  --muted: #9e978a;
 
-  --brand: #3d7a5d;
-  --brand-hover: #488a6b;
-  --brand-soft: #1d2a22;
-  --brand-ink: #a6cbb5;
-  --on-brand: #f5f2eb;
-  --crescent: #d4554c;
+  --brand: #286349;
+  --brand-hover: #317557;
+  --brand-soft: #1b2921;
+  --brand-ink: #9fd0b5;
+  --on-brand: #f7f4ed;
+  --focus-ring: #9fd0b5;
+  --crescent: #e06a61;
 
-  --danger: #e2867c;
-  --danger-soft: #2e1c19;
-  --warn: #dcaa5a;
-  --warn-soft: #2b2416;
-  --ok: #86c19b;
-  --ok-soft: #1b2a20;
-  --info: #9cbad6;
-  --info-soft: #1a2430;
+  --danger: #f0958c;
+  --danger-soft: #2d1a18;
+  --warn: #e5b567;
+  --warn-soft: #2a2214;
+  --ok: #8fd1a6;
+  --ok-soft: #18281e;
+  --info: #9ec4e6;
+  --info-soft: #17232f;
 }
 
-/* ---------- تحويلها لأدوات Tailwind (bg-surface, text-ink ...) ---------- */
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -105,38 +98,39 @@
 }
 
 @theme {
-  /* مقياس خطوط ثابت — أصغر مقاس 13px */
-  --text-xs: 0.8125rem; /* 13 */
+  --text-xs: 0.8125rem;
   --text-xs--line-height: 1.55;
-  --text-sm: 0.875rem; /* 14 */
+  --text-sm: 0.875rem;
   --text-sm--line-height: 1.6;
-  --text-base: 0.9375rem; /* 15 */
+  --text-base: 0.9375rem;
   --text-base--line-height: 1.7;
-  --text-lg: 1.125rem; /* 18 */
-  --text-xl: 1.25rem; /* 20 */
-  --text-2xl: 1.5rem; /* 24 */
-  --text-3xl: 1.875rem; /* 30 */
-  --text-4xl: 2.25rem; /* 36 */
-  --text-5xl: 2.75rem; /* 44 */
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  --text-5xl: 2.75rem;
 
-  /* استدارة صغيرة ومنضبطة */
-  --radius-md: 0.375rem; /* 6 */
-  --radius-lg: 0.375rem; /* 6 */
-  --radius-xl: 0.5rem; /* 8 */
-  --radius-2xl: 0.5rem; /* 8 */
-  --radius-3xl: 0.75rem; /* 12 */
+  /* سلم استدارة ثنائي منضبط: 6px لعناصر الإدخال والأزرار، و8px للألواح والنوافذ */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.5rem;
 
-  /* ظلال شبه معدومة — الخطوط الفاصلة هي اللي بتفصل */
+  /* الظلال مقصورة على الطبقات العائمة ولقطة المنتج الرئيسية */
   --shadow-sm: none;
   --shadow-md: none;
-  --shadow-lg: 0 1px 2px rgb(42 36 32 / 0.06);
-  --shadow-xl: 0 8px 24px -8px rgb(42 36 32 / 0.18);
-  --shadow-2xl: 0 16px 40px -12px rgb(42 36 32 / 0.25);
+  --shadow-lg: 0 1px 2px rgb(36 31 27 / 0.08);
+  --shadow-xl: 0 10px 26px -8px rgb(36 31 27 / 0.2);
+  --shadow-2xl: 0 18px 42px -12px rgb(36 31 27 / 0.26);
 }
 
 @layer base {
   html {
     background: var(--bg);
+    overflow-x: clip;
   }
 
   body {
@@ -145,12 +139,32 @@
     line-height: 1.7;
     background: var(--bg);
     color: var(--ink);
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     font-feature-settings: 'kern';
   }
 
-  /* الأرقام بعرض ثابت علشان الجداول والقراءات الحيوية تبقى مصفوفة */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  input[type='range']:not(:disabled),
+  input[type='color']:not(:disabled),
+  label[for],
+  [role='button']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [role='switch']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
   .tabular,
   table,
   input[type='number'] {
@@ -163,18 +177,38 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
   input::placeholder,
   textarea::placeholder {
     color: var(--muted);
-    opacity: 0.8;
+    opacity: 1;
+  }
+
+  /* منع التكبير القسري في متصفح الهاتف عند التركيز على الحقول */
+  @media (max-width: 768px) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+      font-size: 1rem;
+    }
   }
 
   hr {
     border-color: var(--line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

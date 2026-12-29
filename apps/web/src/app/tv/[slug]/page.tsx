@@ -3,12 +3,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { io } from 'socket.io-client';
-import { LeafMark } from '@/components/ui';
+import { Button, Callout, LeafMark } from '@/components/ui';
 
 export default function WaitingRoomTvPage() {
   const params = useParams<{ slug: string }>();
   const slug = params.slug;
   const [data, setData] = useState<any>(null);
+  const [loadError, setLoadError] = useState('');
   const [flashCall, setFlashCall] = useState(false);
   const [now, setNow] = useState(() => new Date());
 
@@ -20,14 +21,21 @@ export default function WaitingRoomTvPage() {
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(utter);
     } catch {
-      // ignore autoplay block
+      // قد يمنع المتصفح النطق التلقائي قبل أول تفاعل من الشاشة
     }
   };
 
   const fetchQueue = useCallback(async () => {
-    const res = await fetch(`/api/public/clinic/${slug}`, { cache: 'no-store' });
-    if (res.ok) {
+    try {
+      const res = await fetch(`/api/public/clinic/${slug}`, { cache: 'no-store' });
+      if (!res.ok) {
+        setLoadError('تعذر العثور على شاشة انتظار هذه العيادة.');
+        return;
+      }
+      setLoadError('');
       setData(await res.json());
+    } catch {
+      setLoadError('انقطع الاتصال بخادم الطابور. تتم إعادة المحاولة تلقائياً.');
     }
   }, [slug]);
 
@@ -55,11 +63,27 @@ export default function WaitingRoomTvPage() {
     };
   }, [slug, fetchQueue]);
 
+  if (!data && loadError) {
+    return (
+      <main id="main-content" className="dark min-h-screen bg-bg text-ink flex items-center justify-center p-8">
+        <div className="max-w-md w-full bg-surface border border-line rounded-lg p-6 space-y-4">
+          <Callout tone="danger" title="شاشة الانتظار غير متصلة">
+            {loadError}
+          </Callout>
+          <Button onClick={fetchQueue} className="w-full">
+            إعادة الاتصال الآن
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
   if (!data) {
     return (
-      <div className="dark min-h-screen bg-bg text-muted flex items-center justify-center text-2xl">
-        <LeafMark className="w-10 h-10 text-brand-ink animate-pulse" />
-      </div>
+      <main id="main-content" className="dark min-h-screen bg-bg text-ink-2 flex items-center justify-center gap-3 text-xl">
+        <LeafMark className="w-9 h-9 text-brand-ink" />
+        <span>جاري تحميل شاشة انتظار المرضى...</span>
+      </main>
     );
   }
 
@@ -68,57 +92,74 @@ export default function WaitingRoomTvPage() {
   );
 
   return (
-    <div className="dark min-h-screen bg-bg text-ink px-10 py-8 xl:px-16 xl:py-12 flex flex-col">
-      <header className="flex items-end justify-between gap-8 pb-8 border-b border-line">
-        <div className="flex items-center gap-5">
-          <LeafMark className="w-12 h-12 text-brand-ink" />
+    <div className="dark min-h-screen bg-bg text-ink px-6 py-6 md:px-10 md:py-8 xl:px-16 xl:py-12 flex flex-col">
+      <header className="flex flex-wrap items-end justify-between gap-6 pb-6 border-b border-line">
+        <div className="flex items-center gap-4">
+          <LeafMark className="w-11 h-11 text-brand-ink shrink-0" />
           <div>
-            <h1 className="font-display text-5xl xl:text-6xl font-semibold leading-tight">{data.clinic.nameAr}</h1>
-            <p className="text-xl text-muted mt-1">{data.clinic.specialtyLabelAr}</p>
+            <h1 className="font-display text-4xl md:text-5xl xl:text-6xl font-semibold leading-tight">
+              {data.clinic.nameAr}
+            </h1>
+            <p className="text-lg md:text-xl text-muted mt-1">{data.clinic.specialtyLabelAr}</p>
           </div>
         </div>
-        <div className="font-display text-5xl tabular text-ink-2">
+        <div className="font-display text-4xl md:text-5xl tabular text-ink-2">
           {now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}
         </div>
       </header>
 
-      <main className="flex-1 grid grid-cols-12 gap-12 py-10">
-        {/* Now serving */}
+      {loadError ? (
+        <div className="pt-4">
+          <Callout tone="warn">{loadError}</Callout>
+        </div>
+      ) : null}
+
+      <main id="main-content" className="flex-1 grid lg:grid-cols-12 gap-8 xl:gap-12 py-8">
         <section
-          className={`col-span-7 rounded-lg border flex flex-col items-center justify-center text-center transition-colors duration-500 ${
+          aria-live="polite"
+          className={`lg:col-span-7 rounded-lg border p-8 flex flex-col items-center justify-center text-center transition-colors ${
             flashCall ? 'bg-brand-soft border-brand' : 'bg-surface border-line'
           }`}
         >
-          <p className="text-2xl text-muted">الدور دلوقتي</p>
-          <div className="font-display text-[200px] xl:text-[260px] font-semibold leading-none tabular text-ink mt-4">
+          <p className="text-xl md:text-2xl text-muted">رقم الدور الحالي في غرفة الكشف</p>
+          <div className="font-display text-[120px] sm:text-[180px] xl:text-[250px] font-semibold leading-none tabular text-ink mt-4">
             {data.liveQueue.currentServingNumber ?? '–'}
           </div>
-          <p className="text-4xl font-semibold mt-6 text-ink-2">
-            {data.liveQueue.currentServingMaskedName || 'في انتظار نداء الدكتور'}
+          <p className="text-2xl md:text-4xl font-semibold mt-6 text-ink-2">
+            {data.liveQueue.currentServingMaskedName || 'بانتظار نداء الدور التالي'}
           </p>
         </section>
 
-        {/* Next up */}
-        <section className="col-span-5 flex flex-col">
-          <h2 className="text-2xl text-muted pb-4 border-b border-line">
-            اللي عليهم الدور <span className="tabular">({waitingTickets.length})</span>
+        <section className="lg:col-span-5 flex flex-col">
+          <h2 className="text-xl md:text-2xl text-muted pb-4 border-b border-line">
+            الأدوار القادمة <span className="tabular">({waitingTickets.length})</span>
           </h2>
-          <ol className="flex-1">
-            {waitingTickets.slice(0, 6).map((t: any) => (
-              <li key={t.id} className="flex items-center justify-between gap-6 py-6 border-b border-line">
-                <div className="flex items-baseline gap-6">
-                  <span className="font-display text-6xl font-semibold tabular text-brand-ink w-20">{t.queueNumber}</span>
-                  <span className="text-3xl font-semibold">{t.maskedName}</span>
-                </div>
-                <span className="text-xl text-muted">{t.status === 'vitals_room' ? 'عند التمريض' : 'منتظر'}</span>
-              </li>
-            ))}
-          </ol>
+          {waitingTickets.length === 0 ? (
+            <div className="flex-1 flex items-center justify-center p-8 text-center text-lg text-muted border-b border-line">
+              لا يوجد مرضى في قائمة الانتظار حالياً.
+            </div>
+          ) : (
+            <ol className="flex-1">
+              {waitingTickets.slice(0, 6).map((t: any) => (
+                <li key={t.id} className="flex items-center justify-between gap-4 py-5 border-b border-line">
+                  <div className="flex items-baseline gap-5 min-w-0">
+                    <span className="font-display text-5xl md:text-6xl font-semibold tabular text-brand-ink w-20 shrink-0">
+                      {t.queueNumber}
+                    </span>
+                    <span className="text-2xl md:text-3xl font-semibold truncate">{t.maskedName}</span>
+                  </div>
+                  <span className="text-base md:text-xl text-muted shrink-0">
+                    {t.status === 'vitals_room' ? 'غرفة التمريض' : 'في الانتظار'}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
         </section>
       </main>
 
-      <footer className="pt-6 border-t border-line flex items-center justify-between text-lg text-muted">
-        <span>تابع دورك وروشتاتك من موبايلك بمسح رمز QR اللي على الروشتة.</span>
+      <footer className="pt-6 border-t border-line flex flex-wrap items-center justify-between gap-4 text-base md:text-lg text-muted">
+        <span>تابع دورك وروشتاتك من هاتفك بمسح رمز QR المطبوع على الروشتة.</span>
         <span className="font-display text-2xl text-ink-2">شفاء</span>
       </footer>
     </div>
